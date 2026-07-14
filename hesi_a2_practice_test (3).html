@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HESI A2 Practice Test</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --panel:#ffffff;
+    --ink:#1c1e21;
+    --muted:#5b6068;
+    --line:#dfe2e6;
+    --accent:#1f3a5f;
+    --accent-ink:#ffffff;
+    --good:#1c7a3c;
+    --bad:#b3261e;
+    --warn:#a15c00;
+    --flag:#a15c00;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+  }
+  .app{max-width:760px;margin:0 auto;padding:16px 16px 48px;}
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;background:var(--accent);color:var(--accent-ink);
+    position:sticky;top:0;z-index:20;
+  }
+  header.top .title{font-weight:700;font-size:16px;letter-spacing:.2px;}
+  header.top .timer{
+    font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;
+    background:rgba(255,255,255,.12);padding:5px 10px;border-radius:6px;
+  }
+  header.top .timer.low{background:#7a1f1f;}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin-top:16px;
+  }
+  h1{font-size:20px;margin:6px 0 2px;}
+  h2{font-size:16px;margin:0 0 10px;}
+  p.sub{color:var(--muted);margin:0 0 16px;font-size:14px;}
+  .disclaimer{
+    font-size:12px;color:var(--muted);background:#eef0f3;border:1px solid var(--line);
+    border-radius:8px;padding:10px 12px;margin-top:14px;line-height:1.5;
+  }
+  .section-list{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+  .section-row{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--line);
+    border-radius:8px;padding:12px 14px;cursor:pointer;background:#fafbfc;
+  }
+  .section-row input{width:18px;height:18px;flex-shrink:0;}
+  .section-row .meta{flex:1;}
+  .section-row .name{font-weight:600;font-size:15px;}
+  .section-row .count{color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .core-label,.opt-label{
+    font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--muted);margin:18px 0 8px;
+  }
+  .summary-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;
+  }
+  .summary-bar strong{font-size:15px;}
+  button{
+    font-family:inherit;font-size:15px;font-weight:600;border-radius:8px;
+    border:1px solid transparent;padding:12px 18px;cursor:pointer;
+  }
+  .btn-primary{background:var(--accent);color:#fff;width:100%;margin-top:16px;}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-secondary{background:#fff;color:var(--accent);border:1px solid var(--accent);}
+  .btn-flag{background:#fff;border:1px solid var(--line);color:var(--ink);}
+  .btn-flag.active{background:#fff4e0;border-color:var(--flag);color:var(--flag);}
+  .btn-small{padding:8px 12px;font-size:13px;}
+
+  /* Test screen */
+  .test-wrap{display:flex;flex-direction:column;gap:14px;}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);}
+  .qmeta .section-tag{
+    background:#eef1f5;color:var(--accent);padding:3px 9px;border-radius:20px;font-weight:600;font-size:12px;
+  }
+  .passage{
+    background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:14px;
+    font-size:14.5px;margin-bottom:14px;max-height:260px;overflow-y:auto;
+  }
+  .question-text{font-size:16.5px;font-weight:600;margin:4px 0 16px;}
+  .choices{display:flex;flex-direction:column;gap:10px;}
+  .choice{
+    border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;gap:10px;
+    align-items:flex-start;cursor:pointer;background:#fff;font-size:15px;
+  }
+  .choice input{margin-top:3px;flex-shrink:0;}
+  .choice.selected{border-color:var(--accent);background:#eef3fa;}
+  .fib-input{
+    width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:8px;
+  }
+  .nav-row{display:flex;gap:10px;margin-top:6px;}
+  .nav-row button{flex:1;}
+  .flag-row{display:flex;justify-content:flex-end;}
+
+  .navigator{margin-top:8px;}
+  .navigator .grid{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px;
+  }
+  .navigator .cell{
+    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;border:1px solid var(--line);font-size:12px;font-weight:600;
+    background:#fff;cursor:pointer;color:var(--muted);position:relative;
+  }
+  .navigator .cell.answered{background:#e6f2ea;border-color:#bfe0c9;color:var(--good);}
+  .navigator .cell.current{outline:2px solid var(--accent);outline-offset:1px;}
+  .navigator .cell.flagged::after{
+    content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;
+    background:var(--flag);
+  }
+  .legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-top:10px;flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .dot.answered{background:#bfe0c9;}
+  .dot.unanswered{background:#dfe2e6;}
+  .dot.flagged{background:var(--flag);}
+
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;
+    justify-content:center;padding:20px;z-index:50;
+  }
+  .modal{background:#fff;border-radius:12px;padding:20px;max-width:420px;width:100%;}
+  .modal h3{margin:0 0 10px;font-size:16px;}
+  .modal p{font-size:14px;color:var(--muted);margin:0 0 16px;}
+  .modal .modal-actions{display:flex;gap:10px;}
+  .modal .modal-actions button{flex:1;}
+
+  /* Results */
+  .score-hero{text-align:center;padding:10px 0 4px;}
+  .score-hero .big{font-size:44px;font-weight:800;color:var(--accent);}
+  .score-hero .band{
+    display:inline-block;margin-top:8px;padding:6px 14px;border-radius:20px;
+    font-size:13px;font-weight:700;
+  }
+  .band.below{background:#fbe4e2;color:var(--bad);}
+  .band.min{background:#fdf1de;color:var(--warn);}
+  .band.competitive{background:#e6f2ea;color:var(--good);}
+  .band.strong{background:#e2eefb;color:#1f5fa8;}
+  .band.top{background:#e7e2fb;color:#4a2fa0;}
+  .band-note{font-size:12px;color:var(--muted);margin-top:8px;}
+  .section-scores{margin-top:20px;display:flex;flex-direction:column;gap:8px;}
+  .section-score-row{display:flex;align-items:center;gap:10px;font-size:14px;}
+  .section-score-row .lbl{width:150px;flex-shrink:0;}
+  .bar-track{flex:1;height:8px;background:#eceef1;border-radius:5px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--accent);}
+  .section-score-row .pct{width:44px;text-align:right;font-weight:700;font-size:13px;}
+  .weakest{
+    margin-top:16px;padding:12px 14px;background:#fdf1de;border:1px solid #f1dcb0;
+    border-radius:8px;font-size:14px;color:#7a4c00;
+  }
+  .closing-line{margin-top:14px;font-size:14px;color:var(--muted);font-style:italic;}
+
+  .review-controls{display:flex;gap:10px;margin:18px 0 4px;}
+  .review-item{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;}
+  .review-item .rq{font-weight:600;font-size:14.5px;margin-bottom:8px;}
+  .review-item .ra{font-size:13.5px;margin:3px 0;}
+  .review-item .ra.correct{color:var(--good);}
+  .review-item .ra.incorrect{color:var(--bad);}
+  .review-item .rexp{font-size:13px;color:var(--muted);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px;}
+  .review-item .rtag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+
+  footer.foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:26px;}
+  .hidden{display:none !important;}
+  @media (max-width:420px){
+    .navigator .grid{grid-template-columns:repeat(6,1fr);}
+    .score-hero .big{font-size:36px;}
+    .section-score-row .lbl{width:110px;font-size:12.5px;}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="title">HESI A2 Practice Test</div>
+  <div class="timer hidden" id="timerDisplay">--:--</div>
+</header>
+
+<div class="app">
+
+  <!-- SECTION SELECTION SCREEN -->
+  <div id="selectScreen" class="panel">
+    <h1>Build Your Practice Session</h1>
+    <p class="sub">Most nursing programs require only 4–6 of the 8 HESI A2 sections. Check the sections you want in this session — your program's admission requirements will tell you which ones apply to you.</p>
+
+    <div class="core-label">Core Four (commonly required)</div>
+    <div class="section-list" id="coreList"></div>
+
+    <div class="opt-label">Additional Sections (program-dependent)</div>
+    <div class="section-list" id="optList"></div>
+
+    <div class="summary-bar">
+      <span><strong id="qCountSummary">0</strong> questions selected</span>
+      <span>Est. time: <strong id="timeEstSummary">0 min</strong></span>
+    </div>
+
+    <button class="btn-primary" id="startBtn">Start Practice Test</button>
+
+    <div class="disclaimer">
+      HESI is a registered trademark of Elsevier, Inc. This is an independently created, unofficial practice tool and is not affiliated with, endorsed by, or sponsored by Elsevier, Inc. Scores are practice estimates only.
+    </div>
+  </div>
+
+  <!-- TEST SCREEN -->
+  <div id="testScreen" class="panel hidden">
+    <div class="test-wrap">
+      <div class="qmeta">
+        <span class="section-tag" id="sectionTag">Section</span>
+        <span id="qPosition">Question 1 of 20</span>
+      </div>
+      <div id="passageBox" class="passage hidden"></div>
+      <div class="question-text" id="questionText"></div>
+      <div id="answerArea"></div>
+
+      <div class="flag-row">
+        <button class="btn-flag btn-small" id="flagBtn">🚩 Flag for review</button>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-secondary" id="prevBtn">Previous</button>
+        <button class="btn-secondary" id="nextBtn">Next</button>
+      </div>
+      <button class="btn-primary" id="submitBtn">Submit Test</button>
+
+      <div class="navigator">
+        <h2>Question Navigator</h2>
+        <div class="grid" id="navGrid"></div>
+        <div class="legend">
+          <span><i class="dot answered"></i>Answered</span>
+          <span><i class="dot unanswered"></i>Unanswered</span>
+          <span><i class="dot flagged"></i>Flagged</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen" class="panel hidden">
+    <h1>Your Results</h1>
+    <div class="score-hero">
+      <div class="big" id="compositeScore">--%</div>
+      <div>Composite Score</div>
+      <div class="band" id="scoreBand">--</div>
+      <div class="band-note">General reference only — not your specific nursing program's actual cutoff.</div>
+    </div>
+
+    <div class="section-scores" id="sectionScores"></div>
+
+    <div class="weakest" id="weakestBox"></div>
+    <div class="closing-line hidden" id="closingLine"></div>
+
+    <div class="disclaimer">
+      HESI is a registered trademark of Elsevier, Inc. This is an independently created, unofficial practice tool and is not affiliated with, endorsed by, or sponsored by Elsevier, Inc. Scores are practice estimates only.
+    </div>
+
+    <div class="review-controls">
+      <button class="btn-secondary btn-small" id="showAllBtn">Show All</button>
+      <button class="btn-secondary btn-small" id="showMissedBtn">Show Missed Only</button>
+    </div>
+    <div id="reviewList"></div>
+
+    <button class="btn-primary" id="restartBtn">Start a New Session</button>
+  </div>
+
+  <footer class="foot">Single-file practice app · No data leaves this device</footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const QUESTION_BANK = [{"id": "q001", "section": "Mathematics", "type": "multiple-choice", "question": "Add: 1/4 + 1/3 = ?", "choices": ["7/12", "2/7", "5/12", "1/2"], "correctAnswer": "7/12", "explanation": "Convert to a common denominator of 12: 3/12 + 4/12 = 7/12."}, {"id": "q002", "section": "Mathematics", "type": "multiple-choice", "question": "Subtract: 5/6 \u2212 1/2 = ?", "choices": ["1/3", "2/6", "1/6", "4/6"], "correctAnswer": "1/3", "explanation": "1/2 = 3/6, so 5/6 \u2212 3/6 = 2/6 = 1/3."}, {"id": "q003", "section": "Mathematics", "type": "multiple-choice", "question": "Multiply: 2/5 \u00d7 3/4 = ?", "choices": ["6/20", "3/10", "5/9", "6/9"], "correctAnswer": "3/10", "explanation": "Multiply numerators (2\u00d73=6) and denominators (5\u00d74=20); 6/20 simplifies to 3/10."}, {"id": "q004", "section": "Mathematics", "type": "multiple-choice", "question": "Divide: 3/8 \u00f7 1/2 = ?", "choices": ["3/16", "3/4", "4/3", "3/2"], "correctAnswer": "3/4", "explanation": "Dividing by a fraction means multiplying by its reciprocal: 3/8 \u00d7 2/1 = 6/8 = 3/4."}, {"id": "q005", "section": "Mathematics", "type": "multiple-choice", "question": "Convert 0.625 to a fraction in lowest terms.", "choices": ["5/8", "6/25", "25/40", "5/6"], "correctAnswer": "5/8", "explanation": "0.625 = 625/1000, which simplifies to 5/8."}, {"id": "q006", "section": "Mathematics", "type": "multiple-choice", "question": "What is 35% of 220?", "choices": ["66", "77", "70", "82"], "correctAnswer": "77", "explanation": "0.35 \u00d7 220 = 77."}, {"id": "q007", "section": "Mathematics", "type": "multiple-choice", "question": "A patient's weight increased from 150 lb to 165 lb. What is the percent increase?", "choices": ["8%", "10%", "12%", "15%"], "correctAnswer": "10%", "explanation": "Increase of 15 lb \u00f7 150 lb = 0.10 = 10%."}, {"id": "q008", "section": "Mathematics", "type": "multiple-choice", "question": "Simplify the ratio 18:24 to lowest terms.", "choices": ["3:4", "6:8", "9:12", "2:3"], "correctAnswer": "3:4", "explanation": "Divide both terms by the greatest common factor, 6, giving 3:4."}, {"id": "q009", "section": "Mathematics", "type": "multiple-choice", "question": "Solve the proportion: 4/9 = x/36.", "choices": ["12", "14", "16", "18"], "correctAnswer": "16", "explanation": "Cross-multiply: 9x = 4 \u00d7 36 = 144, so x = 16."}, {"id": "q010", "section": "Mathematics", "type": "multiple-choice", "question": "How many teaspoons are in 4 tablespoons?", "choices": ["8 tsp", "10 tsp", "12 tsp", "16 tsp"], "correctAnswer": "12 tsp", "explanation": "There are 3 teaspoons per tablespoon, so 4 \u00d7 3 = 12 tsp."}, {"id": "q011", "section": "Mathematics", "type": "multiple-choice", "question": "How many cups are in 24 fluid ounces?", "choices": ["2 cups", "3 cups", "4 cups", "6 cups"], "correctAnswer": "3 cups", "explanation": "There are 8 fluid ounces per cup, so 24 \u00f7 8 = 3 cups."}, {"id": "q012", "section": "Mathematics", "type": "multiple-choice", "question": "Convert 1430 military time to standard time.", "choices": ["2:30 AM", "4:30 PM", "2:30 PM", "4:30 AM"], "correctAnswer": "2:30 PM", "explanation": "Subtract 1200 from 1430 to get 2:30, and since it's over 1200 it is PM: 2:30 PM."}, {"id": "q013", "section": "Mathematics", "type": "multiple-choice", "question": "Convert 8:45 PM to military time.", "choices": ["0845", "2045", "2145", "1845"], "correctAnswer": "2045", "explanation": "Add 1200 to PM times after noon: 8:45 + 12:00 = 20:45, written as 2045."}, {"id": "q014", "section": "Mathematics", "type": "multiple-choice", "question": "Solve for x: 3x + 7 = 22.", "choices": ["x = 3", "x = 5", "x = 7", "x = 9"], "correctAnswer": "x = 5", "explanation": "Subtract 7 from both sides: 3x = 15, then divide by 3: x = 5."}, {"id": "q015", "section": "Mathematics", "type": "multiple-choice", "question": "Solve for x: x/4 \u2212 2 = 3.", "choices": ["x = 10", "x = 12", "x = 20", "x = 5"], "correctAnswer": "x = 20", "explanation": "Add 2 to both sides: x/4 = 5, then multiply by 4: x = 20."}, {"id": "q016", "section": "Mathematics", "type": "multiple-choice", "question": "Evaluate: 6 + 2 \u00d7 (5 \u2212 3)\u00b2.", "choices": ["22", "14", "16", "20"], "correctAnswer": "16", "explanation": "Order of operations: (5\u22123)\u00b2=4, then 2\u00d74=8, then 6+8=14."}, {"id": "q017", "section": "Mathematics", "type": "multiple-choice", "question": "Round 4.2857 to the nearest hundredth.", "choices": ["4.28", "4.29", "4.30", "4.26"], "correctAnswer": "4.29", "explanation": "The digit after the hundredths place is 5 or greater (7), so round up: 4.29."}, {"id": "q018", "section": "Mathematics", "type": "fill-in", "question": "Write 3/5 as a percent. Enter the number only.", "correctAnswer": "60", "explanation": "3/5 = 0.60, which is 60%."}, {"id": "q019", "section": "Mathematics", "type": "fill-in", "question": "Solve for x: 5x \u2212 4 = 16. Enter the value of x.", "correctAnswer": "4", "explanation": "Add 4 to both sides: 5x = 20, then divide by 5: x = 4."}, {"id": "q020", "section": "Mathematics", "type": "fill-in", "question": "Convert 2.5 liters to milliliters. Enter the number only.", "correctAnswer": "2500", "explanation": "There are 1000 mL in 1 L, so 2.5 \u00d7 1000 = 2500 mL."}, {"id": "q021", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] According to the passage, what is the main idea?", "choices": ["Mercury thermometers are the most accurate tool available today", "Temperature-measuring technology has changed, but its clinical purpose has stayed the same", "Doctors rarely check temperature during exams anymore", "Digital thermometers were invented before mercury thermometers"], "correctAnswer": "Temperature-measuring technology has changed, but its clinical purpose has stayed the same", "explanation": "The passage traces how the technology changed while emphasizing that the purpose of measuring temperature remains the same."}, {"id": "q022", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Why did clinical settings move away from mercury thermometers?", "choices": ["They were too expensive", "They took too long to manufacture", "Mercury is toxic", "They were inaccurate"], "correctAnswer": "Mercury is toxic", "explanation": "The passage states mercury thermometers were phased out largely because of the toxicity of mercury."}, {"id": "q023", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What can be inferred about early thermometers based on the passage?", "choices": ["They were considered a low priority for bedside use because they were slow and bulky", "They were more accurate than modern thermometers", "They were used only on infants", "They were invented after digital thermometers"], "correctAnswer": "They were considered a low priority for bedside use because they were slow and bulky", "explanation": "The passage notes that early thermometers were bulky, slow, and often stored away, implying they weren't practical for routine bedside use."}, {"id": "q024", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Which detail from the passage supports the idea that temperature-taking became more practical over time?", "choices": ["Thermometers became smaller and faster in the late 1800s", "Mercury was discovered in the 1900s", "Doctors stopped checking vital signs", "Temporal artery thermometers were the first thermometers invented"], "correctAnswer": "Thermometers became smaller and faster in the late 1800s", "explanation": "The passage directly states that glass mercury thermometers became smaller and faster in the late 1800s, which allowed routine use."}, {"id": "q025", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What is the purpose of checking a patient's temperature, according to the passage?", "choices": ["To determine blood type", "To detect signs of infection, inflammation, or other problems", "To measure lung capacity", "To replace blood pressure readings"], "correctAnswer": "To detect signs of infection, inflammation, or other problems", "explanation": "The passage explains that an abnormal temperature can be an early warning sign of infection, inflammation, or another underlying problem."}, {"id": "q026", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What is the main idea of this passage?", "choices": ["Drinking water is always beneficial no matter the amount", "Maintaining fluid balance is important, and both too little and too much fluid can be harmful", "Fever is the only cause of dehydration", "Hospitals do not need to monitor fluid intake"], "correctAnswer": "Maintaining fluid balance is important, and both too little and too much fluid can be harmful", "explanation": "The passage discusses both dehydration and overhydration as risks, framing fluid balance as important overall."}, {"id": "q027", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] According to the passage, approximately what percentage of an adult's body weight is water?", "choices": ["40%", "50%", "60%", "75%"], "correctAnswer": "60%", "explanation": "The passage states that roughly sixty percent of an adult's body weight is water."}, {"id": "q028", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Which of the following is listed as a symptom of severe dehydration?", "choices": ["Confusion", "Excess sweating", "Low blood sodium", "Overhydration"], "correctAnswer": "Confusion", "explanation": "The passage lists dizziness, rapid heartbeat, and confusion as symptoms of more severe dehydration."}, {"id": "q029", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What can be inferred about why hospitals monitor fluid intake and output closely?", "choices": ["Because patients are not allowed to drink water", "Because illness or medication can disrupt the body's normal fluid balance", "Because hyponatremia is the most common illness", "Because dehydration cannot occur in a hospital setting"], "correctAnswer": "Because illness or medication can disrupt the body's normal fluid balance", "explanation": "The passage explains that illness or medication can easily disrupt the body's normal fluid balance, which is why providers monitor it closely."}, {"id": "q030", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What is hyponatremia, based on the passage?", "choices": ["A condition caused by drinking too little water", "A dangerous dilution of blood sodium from excess fluid", "A type of fever", "A measurement of body weight"], "correctAnswer": "A dangerous dilution of blood sodium from excess fluid", "explanation": "The passage describes hyponatremia as a dangerous condition caused when excess fluid dilutes the sodium in the blood."}, {"id": "q031", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What is the main idea of the passage?", "choices": ["Refrigeration is the only reliable method of food preservation", "Traditional preservation methods worked by limiting bacterial growth, and many survive today for their flavor", "Canning was invented before salting", "Fermented foods are unsafe to eat"], "correctAnswer": "Traditional preservation methods worked by limiting bacterial growth, and many survive today for their flavor", "explanation": "The passage explains several preservation methods and notes that many persist today because of the flavors they create."}, {"id": "q032", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] According to the passage, how does salting help preserve food?", "choices": ["It kills bacteria instantly", "It draws out moisture that bacteria need to grow", "It adds vinegar to the food", "It seals the food in an airtight container"], "correctAnswer": "It draws out moisture that bacteria need to grow", "explanation": "The passage states that salting meat and fish drew out moisture that bacteria need to grow."}, {"id": "q033", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What can be inferred about why canning was considered a significant development?", "choices": ["It combined heat treatment with an airtight seal to prevent contamination", "It required no heating at all", "It was the very first preservation method ever used", "It only worked on dried foods"], "correctAnswer": "It combined heat treatment with an airtight seal to prevent contamination", "explanation": "The passage explains canning worked by heating food to destroy microorganisms and then sealing it airtight, a combination not used by earlier methods."}, {"id": "q034", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Which detail explains why fermented foods resist spoilage?", "choices": ["They are stored in airtight containers", "Beneficial bacteria create an acidic environment inhospitable to spoilage organisms", "They are dried before eating", "They are smoked over a fire"], "correctAnswer": "Beneficial bacteria create an acidic environment inhospitable to spoilage organisms", "explanation": "The passage states that fermentation relies on beneficial bacteria that create an acidic environment inhospitable to spoilage."}, {"id": "q035", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Why, according to the passage, do people still use these older preservation methods today?", "choices": ["Because refrigeration is not widely available", "Because the flavors they produce are culturally valued", "Because they are required by law", "Because they preserve food longer than refrigeration"], "correctAnswer": "Because the flavors they produce are culturally valued", "explanation": "The passage concludes that these methods persist because the flavors they produce have become culturally valued."}, {"id": "q036", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What is the main idea of the passage?", "choices": ["Sleep is a single, unchanging state throughout the night", "Sleep is an active process made up of distinct stages, each serving a different restorative purpose", "REM sleep is unimportant compared to deep sleep", "Muscle paralysis during sleep is harmful"], "correctAnswer": "Sleep is an active process made up of distinct stages, each serving a different restorative purpose", "explanation": "The passage describes sleep as active and structured, explaining that different stages serve different restorative functions."}, {"id": "q037", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] According to the passage, what happens to the body's major muscles during REM sleep?", "choices": ["They become temporarily paralyzed", "They contract rapidly", "They remain fully active", "They relax only in the legs"], "correctAnswer": "They become temporarily paralyzed", "explanation": "The passage states that the body's major muscle groups become temporarily paralyzed during REM sleep."}, {"id": "q038", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What can be inferred about someone who consistently gets too little sleep?", "choices": ["They will only experience emotional effects, not physical ones", "They may miss out on both physical restoration and memory/emotional benefits", "Their body will skip deep sleep entirely", "They will not experience any REM sleep at all"], "correctAnswer": "They may miss out on both physical restoration and memory/emotional benefits", "explanation": "Since the passage links deep sleep to physical restoration and REM sleep to memory and emotional regulation, cutting sleep short would risk both benefits."}, {"id": "q039", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] Which detail supports the idea that deep sleep serves a physical restorative function?", "choices": ["It is associated with tissue repair and the release of growth hormone", "It is when most vivid dreaming occurs", "It causes muscle paralysis", "It only occurs once per night"], "correctAnswer": "It is associated with tissue repair and the release of growth hormone", "explanation": "The passage directly states that deep, non-REM sleep is associated with tissue repair and the release of growth hormone."}, {"id": "q040", "section": "Reading Comprehension", "type": "multiple-choice", "question": "[Passage] What has a lack of REM sleep been linked to, according to the passage?", "choices": ["Improved memory", "Difficulty with memory consolidation and emotional regulation", "Increased muscle strength", "Faster tissue repair"], "correctAnswer": "Difficulty with memory consolidation and emotional regulation", "explanation": "The passage states that a lack of REM sleep has been linked to difficulty with memory consolidation and emotional regulation."}, {"id": "q041", "section": "Vocabulary", "type": "multiple-choice", "question": "The prefix 'brady-' most nearly means:", "choices": ["fast", "slow", "large", "absent"], "correctAnswer": "slow", "explanation": "'Brady-' means slow, as in bradycardia (a slow heart rate)."}, {"id": "q042", "section": "Vocabulary", "type": "multiple-choice", "question": "The prefix 'tachy-' most nearly means:", "choices": ["fast", "slow", "above", "below"], "correctAnswer": "fast", "explanation": "'Tachy-' means fast, as in tachycardia (a fast heart rate)."}, {"id": "q043", "section": "Vocabulary", "type": "multiple-choice", "question": "The suffix '-itis' most nearly means:", "choices": ["inflammation", "removal", "tumor", "study of"], "correctAnswer": "inflammation", "explanation": "'-itis' denotes inflammation, as in arthritis (inflammation of a joint)."}, {"id": "q044", "section": "Vocabulary", "type": "multiple-choice", "question": "The suffix '-ectomy' most nearly means:", "choices": ["surgical removal", "surgical repair", "cutting into", "study of"], "correctAnswer": "surgical removal", "explanation": "'-ectomy' means surgical removal, as in appendectomy."}, {"id": "q045", "section": "Vocabulary", "type": "multiple-choice", "question": "The root 'cardi/o' refers to the:", "choices": ["heart", "lungs", "kidney", "liver"], "correctAnswer": "heart", "explanation": "'Cardi/o' is the combining form for heart."}, {"id": "q046", "section": "Vocabulary", "type": "multiple-choice", "question": "The root 'derm/o' refers to the:", "choices": ["bone", "skin", "blood", "nerve"], "correctAnswer": "skin", "explanation": "'Derm/o' is the combining form for skin."}, {"id": "q047", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word means 'existing or occurring at the same time'?", "choices": ["Consecutive", "Concurrent", "Subsequent", "Intermittent"], "correctAnswer": "Concurrent", "explanation": "'Concurrent' means happening at the same time as something else."}, {"id": "q048", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word means 'to make less severe'?", "choices": ["Alleviate", "Aggravate", "Exacerbate", "Amplify"], "correctAnswer": "Alleviate", "explanation": "'Alleviate' means to make a problem or symptom less severe."}, {"id": "q049", "section": "Vocabulary", "type": "multiple-choice", "question": "In the sentence, 'The nurse's candid explanation reassured the anxious patient,' the word 'candid' most nearly means:", "choices": ["Complicated", "Honest and direct", "Vague", "Hesitant"], "correctAnswer": "Honest and direct", "explanation": "'Candid' means open, honest, and straightforward."}, {"id": "q050", "section": "Vocabulary", "type": "multiple-choice", "question": "In the sentence, 'The medication had an adverse effect on his appetite,' the word 'adverse' most nearly means:", "choices": ["Beneficial", "Harmful or unfavorable", "Minor", "Delayed"], "correctAnswer": "Harmful or unfavorable", "explanation": "'Adverse' describes something harmful or unfavorable, especially a side effect."}, {"id": "q051", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word is closest in meaning to 'chronic'?", "choices": ["Sudden", "Long-lasting", "Severe", "Rare"], "correctAnswer": "Long-lasting", "explanation": "'Chronic' describes a condition that persists over a long period of time, unlike 'acute,' which is sudden."}, {"id": "q052", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word is closest in meaning to 'acute' as used in a medical context?", "choices": ["Gradual", "Sudden and severe", "Mild", "Ongoing"], "correctAnswer": "Sudden and severe", "explanation": "'Acute' describes a condition with a sudden, sharp onset, often severe but short in duration."}, {"id": "q053", "section": "Vocabulary", "type": "multiple-choice", "question": "Based on context, what does 'malaise' mean in: 'She reported a general malaise and lack of energy for several days'?", "choices": ["A specific injury", "A general feeling of discomfort or unease", "A skin rash", "A sudden fever"], "correctAnswer": "A general feeling of discomfort or unease", "explanation": "'Malaise' refers to a general feeling of discomfort, illness, or unease."}, {"id": "q054", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word means 'able to be treated or cured'?", "choices": ["Terminal", "Treatable", "Irreversible", "Chronic"], "correctAnswer": "Treatable", "explanation": "'Treatable' means capable of being managed or cured through treatment."}, {"id": "q055", "section": "Vocabulary", "type": "multiple-choice", "question": "The word 'benign' most nearly means:", "choices": ["Cancerous and dangerous", "Not harmful", "Rapidly spreading", "Unknown origin"], "correctAnswer": "Not harmful", "explanation": "'Benign' means not harmful, especially describing a non-cancerous growth."}, {"id": "q056", "section": "Vocabulary", "type": "multiple-choice", "question": "The word 'malignant' most nearly means:", "choices": ["Not harmful", "Cancerous and invasive", "Slow-growing and harmless", "Temporary"], "correctAnswer": "Cancerous and invasive", "explanation": "'Malignant' describes a cancerous growth that can invade and spread."}, {"id": "q057", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word means 'to examine closely and systematically'?", "choices": ["Scrutinize", "Overlook", "Dismiss", "Assume"], "correctAnswer": "Scrutinize", "explanation": "'Scrutinize' means to examine something carefully and in detail."}, {"id": "q058", "section": "Vocabulary", "type": "multiple-choice", "question": "Based on context, what does 'lethargic' mean in: 'After the long shift, he felt lethargic and struggled to stay awake'?", "choices": ["Energetic", "Sluggish and lacking energy", "Irritable", "Nauseated"], "correctAnswer": "Sluggish and lacking energy", "explanation": "'Lethargic' describes a state of sluggishness or lack of energy."}, {"id": "q059", "section": "Vocabulary", "type": "multiple-choice", "question": "Which word means 'happening by chance rather than intention'?", "choices": ["Deliberate", "Incidental", "Mandatory", "Habitual"], "correctAnswer": "Incidental", "explanation": "'Incidental' describes something occurring by chance, as a minor accompaniment to something else."}, {"id": "q060", "section": "Vocabulary", "type": "multiple-choice", "question": "The prefix 'hyper-' most nearly means:", "choices": ["below normal", "above or excessive", "within", "around"], "correctAnswer": "above or excessive", "explanation": "'Hyper-' means above normal or excessive, as in hypertension."}, {"id": "q061", "section": "Grammar", "type": "multiple-choice", "question": "Identify the part of speech of the underlined word: 'The patient walked SLOWLY down the hall.'", "choices": ["Noun", "Verb", "Adverb", "Adjective"], "correctAnswer": "Adverb", "explanation": "'Slowly' describes how the patient walked, so it is an adverb."}, {"id": "q062", "section": "Grammar", "type": "multiple-choice", "question": "Identify the part of speech of the underlined word: 'She gave the nurse a GRATEFUL smile.'", "choices": ["Adjective", "Adverb", "Preposition", "Conjunction"], "correctAnswer": "Adjective", "explanation": "'Grateful' describes the noun 'smile,' making it an adjective."}, {"id": "q063", "section": "Grammar", "type": "multiple-choice", "question": "Which sentence uses correct subject-verb agreement?", "choices": ["The list of items are on the table.", "The list of items is on the table.", "The list of items were on the table.", "The list of items being on the table."], "correctAnswer": "The list of items is on the table.", "explanation": "The subject is 'list' (singular), so it takes the singular verb 'is,' regardless of the plural noun 'items' in the prepositional phrase."}, {"id": "q064", "section": "Grammar", "type": "multiple-choice", "question": "Which sentence uses correct subject-verb agreement?", "choices": ["Neither of the doctors were available.", "Neither of the doctors was available.", "Neither of the doctors are available.", "Neither of the doctors have been available."], "correctAnswer": "Neither of the doctors was available.", "explanation": "'Neither' is singular, so it takes the singular verb 'was.'"}, {"id": "q065", "section": "Grammar", "type": "multiple-choice", "question": "Choose the correctly punctuated sentence.", "choices": ["I need the following supplies gloves gauze and tape.", "I need the following supplies: gloves, gauze, and tape.", "I need the following supplies, gloves gauze and tape.", "I need the following supplies; gloves, gauze, and tape."], "correctAnswer": "I need the following supplies: gloves, gauze, and tape.", "explanation": "A colon introduces a list, and commas correctly separate the items."}, {"id": "q066", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence with correct comma usage.", "choices": ["After the surgery the patient rested comfortably.", "After the surgery, the patient rested comfortably.", "After, the surgery the patient rested comfortably.", "After the surgery the, patient rested comfortably."], "correctAnswer": "After the surgery, the patient rested comfortably.", "explanation": "A comma should follow an introductory phrase like 'After the surgery.'"}, {"id": "q067", "section": "Grammar", "type": "multiple-choice", "question": "Which word correctly completes the sentence? 'The results were different ___ what we expected.'", "choices": ["then", "than", "and", "from"], "correctAnswer": "from", "explanation": "'Different from' is the standard idiomatic phrase in American English."}, {"id": "q068", "section": "Grammar", "type": "multiple-choice", "question": "Choose the correct homophone: 'The nurse checked the patient's vital signs ___ recording them in the chart.'", "choices": ["before", "bee four", "befour", "b4"], "correctAnswer": "before", "explanation": "'Before' is the correctly spelled word indicating time order."}, {"id": "q069", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence that correctly uses 'their,' 'there,' or 'they're.'", "choices": ["Their going to the clinic later today.", "There going to the clinic later today.", "They're going to the clinic later today.", "Ther going to the clinic later today."], "correctAnswer": "They're going to the clinic later today.", "explanation": "'They're' is the contraction for 'they are,' which fits the sentence."}, {"id": "q070", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence that correctly uses 'its' or 'it's.'", "choices": ["Its time to change the dressing.", "It's time to change the dressing.", "Its' time to change the dressing.", "Its time too change the dressing."], "correctAnswer": "It's time to change the dressing.", "explanation": "'It's' is the contraction for 'it is,' which fits the sentence."}, {"id": "q071", "section": "Grammar", "type": "multiple-choice", "question": "Identify the sentence that is a complete sentence, not a fragment.", "choices": ["Because the patient was stable.", "Walking into the room quietly.", "The patient was stable after treatment.", "Stable and resting comfortably."], "correctAnswer": "The patient was stable after treatment.", "explanation": "Only this option has both a subject ('patient') and a complete verb ('was'), forming an independent clause."}, {"id": "q072", "section": "Grammar", "type": "multiple-choice", "question": "Identify the run-on sentence.", "choices": ["The patient arrived early, she waited in the lobby.", "The patient arrived early. She waited in the lobby.", "The patient arrived early; she waited in the lobby.", "The patient arrived early, and she waited in the lobby."], "correctAnswer": "The patient arrived early, she waited in the lobby.", "explanation": "This is a comma splice, a type of run-on, because two independent clauses are joined only by a comma without a conjunction."}, {"id": "q073", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence with the correct verb tense.", "choices": ["Yesterday, she goes to the appointment.", "Yesterday, she went to the appointment.", "Yesterday, she go to the appointment.", "Yesterday, she is going to the appointment."], "correctAnswer": "Yesterday, she went to the appointment.", "explanation": "'Went' is the correct past tense form to match the time marker 'yesterday.'"}, {"id": "q074", "section": "Grammar", "type": "multiple-choice", "question": "Which word is a conjunction in the sentence: 'She was tired, but she finished her shift.'", "choices": ["tired", "but", "finished", "shift"], "correctAnswer": "but", "explanation": "'But' connects the two independent clauses, making it a conjunction."}, {"id": "q075", "section": "Grammar", "type": "multiple-choice", "question": "Which word functions as a preposition in the sentence: 'The chart is located under the desk.'", "choices": ["chart", "is", "located", "under"], "correctAnswer": "under", "explanation": "'Under' shows the relationship between 'chart' and 'desk,' functioning as a preposition."}, {"id": "q076", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence that correctly uses an apostrophe to show possession.", "choices": ["The doctors office is down the hall.", "The doctor's office is down the hall.", "The doctors' office is down the hall, and only one doctor works there.", "The doctors's office is down the hall."], "correctAnswer": "The doctor's office is down the hall.", "explanation": "Since only one doctor is implied, the apostrophe goes before the 's': doctor's."}, {"id": "q077", "section": "Grammar", "type": "multiple-choice", "question": "Identify the correctly capitalized sentence.", "choices": ["We visited St. Mary's hospital last spring.", "We visited st. mary's Hospital last Spring.", "We visited St. Mary's Hospital last spring.", "we visited St. Mary's hospital last Spring."], "correctAnswer": "We visited St. Mary's Hospital last spring.", "explanation": "Proper nouns like 'St. Mary's Hospital' should be capitalized, while 'spring' as a season is not."}, {"id": "q078", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence that correctly uses 'affect' or 'effect.'", "choices": ["The medication will effect his appetite.", "The medication will affect his appetite.", "The medication will affected his appetite.", "The medication will affects his appetite."], "correctAnswer": "The medication will affect his appetite.", "explanation": "'Affect' is typically used as a verb meaning to influence something."}, {"id": "q079", "section": "Grammar", "type": "multiple-choice", "question": "Choose the sentence that correctly uses 'affect' or 'effect.'", "choices": ["The new policy had a positive affect on morale.", "The new policy had a positive effect on morale.", "The new policy had a positive effecting on morale.", "The new policy had a positive effected on morale."], "correctAnswer": "The new policy had a positive effect on morale.", "explanation": "'Effect' is typically used as a noun meaning a result."}, {"id": "q080", "section": "Grammar", "type": "multiple-choice", "question": "Which sentence demonstrates correct parallel structure?", "choices": ["The technician's job includes drawing blood, labeling samples, and to record results.", "The technician's job includes drawing blood, labeling samples, and recording results.", "The technician's job includes to draw blood, labeling samples, and recording results.", "The technician's job includes drawing blood, label samples, and recording results."], "correctAnswer": "The technician's job includes drawing blood, labeling samples, and recording results.", "explanation": "All three items in the list use the same '-ing' verb form, maintaining parallel structure."}, {"id": "q081", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which bone is commonly known as the collarbone?", "choices": ["Scapula", "Clavicle", "Sternum", "Humerus"], "correctAnswer": "Clavicle", "explanation": "The clavicle is commonly referred to as the collarbone."}, {"id": "q082", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which type of joint allows the widest range of motion, such as at the shoulder?", "choices": ["Hinge joint", "Ball-and-socket joint", "Pivot joint", "Gliding joint"], "correctAnswer": "Ball-and-socket joint", "explanation": "Ball-and-socket joints, like the shoulder and hip, allow the greatest range of motion."}, {"id": "q083", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which muscle type is found in the walls of the stomach and intestines?", "choices": ["Skeletal muscle", "Cardiac muscle", "Smooth muscle", "Striated muscle"], "correctAnswer": "Smooth muscle", "explanation": "Smooth muscle lines the walls of internal organs like the stomach and intestines and is involuntary."}, {"id": "q084", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which muscle is primarily responsible for flexing the elbow?", "choices": ["Triceps brachii", "Biceps brachii", "Deltoid", "Latissimus dorsi"], "correctAnswer": "Biceps brachii", "explanation": "The biceps brachii flexes the elbow, bringing the forearm toward the upper arm."}, {"id": "q085", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which chamber of the heart pumps oxygenated blood to the body?", "choices": ["Right atrium", "Right ventricle", "Left atrium", "Left ventricle"], "correctAnswer": "Left ventricle", "explanation": "The left ventricle pumps oxygenated blood out through the aorta to the rest of the body."}, {"id": "q086", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which blood vessels carry blood away from the heart?", "choices": ["Veins", "Arteries", "Capillaries", "Venules"], "correctAnswer": "Arteries", "explanation": "Arteries carry blood away from the heart, while veins return blood to the heart."}, {"id": "q087", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which part of the respiratory system is the primary site of gas exchange?", "choices": ["Trachea", "Bronchi", "Alveoli", "Larynx"], "correctAnswer": "Alveoli", "explanation": "Gas exchange occurs in the alveoli, tiny air sacs surrounded by capillaries in the lungs."}, {"id": "q088", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "What is the main function of the diaphragm?", "choices": ["Filters blood", "Produces sound", "Drives breathing by contracting and relaxing", "Produces digestive enzymes"], "correctAnswer": "Drives breathing by contracting and relaxing", "explanation": "The diaphragm is the primary muscle of respiration, contracting to draw air into the lungs."}, {"id": "q089", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which part of the neuron receives signals from other neurons?", "choices": ["Axon", "Dendrite", "Myelin sheath", "Synapse"], "correctAnswer": "Dendrite", "explanation": "Dendrites receive incoming signals from other neurons and transmit them toward the cell body."}, {"id": "q090", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which part of the brain is primarily responsible for coordinating balance and muscle movement?", "choices": ["Cerebrum", "Cerebellum", "Medulla oblongata", "Hypothalamus"], "correctAnswer": "Cerebellum", "explanation": "The cerebellum coordinates balance, posture, and fine motor movement."}, {"id": "q091", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which gland is often called the 'master gland' because it regulates other endocrine glands?", "choices": ["Thyroid gland", "Adrenal gland", "Pituitary gland", "Pancreas"], "correctAnswer": "Pituitary gland", "explanation": "The pituitary gland is called the master gland because it controls the secretions of many other endocrine glands."}, {"id": "q092", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which hormone, produced by the pancreas, lowers blood glucose levels?", "choices": ["Glucagon", "Insulin", "Cortisol", "Thyroxine"], "correctAnswer": "Insulin", "explanation": "Insulin lowers blood glucose by helping cells absorb glucose from the bloodstream."}, {"id": "q093", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which organ produces bile to aid in fat digestion?", "choices": ["Pancreas", "Gallbladder", "Liver", "Stomach"], "correctAnswer": "Liver", "explanation": "The liver produces bile, which is stored in the gallbladder and released to help digest fats."}, {"id": "q094", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Where does most nutrient absorption occur in the digestive system?", "choices": ["Stomach", "Large intestine", "Small intestine", "Esophagus"], "correctAnswer": "Small intestine", "explanation": "The small intestine is the primary site of nutrient absorption due to its large surface area."}, {"id": "q095", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which structure in the kidney is responsible for filtering blood?", "choices": ["Ureter", "Nephron", "Bladder", "Urethra"], "correctAnswer": "Nephron", "explanation": "The nephron is the functional unit of the kidney responsible for filtering blood and forming urine."}, {"id": "q096", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which tube carries urine from the kidney to the bladder?", "choices": ["Urethra", "Ureter", "Renal artery", "Renal vein"], "correctAnswer": "Ureter", "explanation": "The ureter carries urine from each kidney down to the bladder for storage."}, {"id": "q097", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which structure produces sperm in the male reproductive system?", "choices": ["Prostate gland", "Testes", "Vas deferens", "Epididymis"], "correctAnswer": "Testes", "explanation": "The testes are responsible for producing sperm as well as testosterone."}, {"id": "q098", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which structure in the female reproductive system is the typical site of fertilization?", "choices": ["Uterus", "Cervix", "Fallopian tube", "Ovary"], "correctAnswer": "Fallopian tube", "explanation": "Fertilization typically occurs in the fallopian tube, where the egg meets the sperm."}, {"id": "q099", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which layer of the skin contains hair follicles and sweat glands?", "choices": ["Epidermis", "Dermis", "Hypodermis", "Stratum corneum"], "correctAnswer": "Dermis", "explanation": "The dermis contains hair follicles, sweat glands, and blood vessels beneath the outer epidermis."}, {"id": "q100", "section": "Anatomy & Physiology", "type": "multiple-choice", "question": "Which type of white blood cell is primarily responsible for producing antibodies?", "choices": ["Neutrophils", "Lymphocytes", "Eosinophils", "Platelets"], "correctAnswer": "Lymphocytes", "explanation": "Lymphocytes, specifically B cells, are responsible for producing antibodies as part of the immune response."}, {"id": "q101", "section": "Biology", "type": "multiple-choice", "question": "Which organelle is often called the 'powerhouse of the cell'?", "choices": ["Nucleus", "Mitochondria", "Ribosome", "Golgi apparatus"], "correctAnswer": "Mitochondria", "explanation": "Mitochondria generate most of the cell's ATP through cellular respiration, earning the nickname 'powerhouse.'"}, {"id": "q102", "section": "Biology", "type": "multiple-choice", "question": "Which structure controls what enters and exits the cell?", "choices": ["Cell wall", "Cell membrane", "Nucleolus", "Cytoplasm"], "correctAnswer": "Cell membrane", "explanation": "The cell membrane is selectively permeable and regulates the movement of substances into and out of the cell."}, {"id": "q103", "section": "Biology", "type": "multiple-choice", "question": "Where is most of a cell's genetic material stored?", "choices": ["Mitochondria", "Ribosome", "Nucleus", "Cytoplasm"], "correctAnswer": "Nucleus", "explanation": "The nucleus houses most of a cell's DNA, organized into chromosomes."}, {"id": "q104", "section": "Biology", "type": "multiple-choice", "question": "Which organelle is responsible for protein synthesis?", "choices": ["Ribosome", "Lysosome", "Golgi apparatus", "Vacuole"], "correctAnswer": "Ribosome", "explanation": "Ribosomes translate messenger RNA into proteins."}, {"id": "q105", "section": "Biology", "type": "multiple-choice", "question": "What are the building blocks of DNA called?", "choices": ["Amino acids", "Nucleotides", "Fatty acids", "Monosaccharides"], "correctAnswer": "Nucleotides", "explanation": "DNA is made up of repeating units called nucleotides, each with a sugar, phosphate, and nitrogenous base."}, {"id": "q106", "section": "Biology", "type": "multiple-choice", "question": "Which base pairs with adenine in DNA?", "choices": ["Guanine", "Cytosine", "Thymine", "Uracil"], "correctAnswer": "Thymine", "explanation": "In DNA, adenine pairs with thymine (A-T), while cytosine pairs with guanine (C-G)."}, {"id": "q107", "section": "Biology", "type": "multiple-choice", "question": "What is the double-helix structure of DNA held together by?", "choices": ["Ionic bonds between sugars", "Hydrogen bonds between base pairs", "Covalent bonds between phosphates only", "Peptide bonds"], "correctAnswer": "Hydrogen bonds between base pairs", "explanation": "Hydrogen bonds between complementary base pairs hold the two strands of the DNA double helix together."}, {"id": "q108", "section": "Biology", "type": "multiple-choice", "question": "Which process results in two genetically identical daughter cells?", "choices": ["Meiosis", "Mitosis", "Fertilization", "Translation"], "correctAnswer": "Mitosis", "explanation": "Mitosis produces two genetically identical daughter cells for growth and repair."}, {"id": "q109", "section": "Biology", "type": "multiple-choice", "question": "Which process produces gametes with half the number of chromosomes as the parent cell?", "choices": ["Mitosis", "Meiosis", "Binary fission", "Replication"], "correctAnswer": "Meiosis", "explanation": "Meiosis reduces the chromosome number by half to produce sperm or egg cells (gametes)."}, {"id": "q110", "section": "Biology", "type": "multiple-choice", "question": "How many chromosomes are typically found in a normal human somatic (body) cell?", "choices": ["23", "46", "44", "48"], "correctAnswer": "46", "explanation": "A normal human somatic cell has 46 chromosomes, arranged in 23 pairs."}, {"id": "q111", "section": "Biology", "type": "multiple-choice", "question": "What term describes an organism's observable physical traits?", "choices": ["Genotype", "Phenotype", "Allele", "Karyotype"], "correctAnswer": "Phenotype", "explanation": "Phenotype refers to the observable physical or biochemical characteristics of an organism."}, {"id": "q112", "section": "Biology", "type": "multiple-choice", "question": "If both parents carry one dominant and one recessive allele for a trait (Aa x Aa), what fraction of offspring is expected to show the recessive phenotype?", "choices": ["1/4", "1/2", "3/4", "0"], "correctAnswer": "1/4", "explanation": "A Punnett square for Aa x Aa yields 1 AA : 2 Aa : 1 aa, so 1/4 of offspring show the recessive phenotype (aa)."}, {"id": "q113", "section": "Biology", "type": "multiple-choice", "question": "What is the basic unit used to classify and name organisms with a two-part Latin name?", "choices": ["Kingdom", "Genus and species", "Phylum", "Family"], "correctAnswer": "Genus and species", "explanation": "The two-part Latin naming system, called binomial nomenclature, uses genus and species."}, {"id": "q114", "section": "Biology", "type": "multiple-choice", "question": "Which taxonomic rank is broader: Kingdom or Phylum?", "choices": ["Kingdom", "Phylum", "They are equal", "Neither is a taxonomic rank"], "correctAnswer": "Kingdom", "explanation": "Kingdom is a broader, higher-level classification than Phylum in the taxonomic hierarchy."}, {"id": "q115", "section": "Biology", "type": "multiple-choice", "question": "Which of the following best orders the taxonomic hierarchy from broadest to most specific?", "choices": ["Species, Genus, Kingdom", "Kingdom, Phylum, Class, Order, Family, Genus, Species", "Species, Kingdom, Phylum", "Genus, Kingdom, Species"], "correctAnswer": "Kingdom, Phylum, Class, Order, Family, Genus, Species", "explanation": "The standard hierarchy from broadest to most specific is Kingdom, Phylum, Class, Order, Family, Genus, Species."}, {"id": "q116", "section": "Biology", "type": "multiple-choice", "question": "Which molecule serves as the primary energy currency of the cell?", "choices": ["DNA", "ATP", "RNA", "Glucose only"], "correctAnswer": "ATP", "explanation": "ATP (adenosine triphosphate) is the primary molecule cells use to store and transfer energy."}, {"id": "q117", "section": "Biology", "type": "multiple-choice", "question": "What is the process by which cells break down glucose to release energy, using oxygen?", "choices": ["Photosynthesis", "Cellular respiration", "Fermentation", "Osmosis"], "correctAnswer": "Cellular respiration", "explanation": "Cellular respiration breaks down glucose in the presence of oxygen to produce ATP."}, {"id": "q118", "section": "Biology", "type": "multiple-choice", "question": "What term describes the movement of water across a selectively permeable membrane?", "choices": ["Diffusion", "Osmosis", "Active transport", "Endocytosis"], "correctAnswer": "Osmosis", "explanation": "Osmosis specifically refers to the movement of water across a selectively permeable membrane."}, {"id": "q119", "section": "Biology", "type": "multiple-choice", "question": "Which of the following is a prokaryotic organism?", "choices": ["Human cell", "Plant cell", "Bacterium", "Fungal cell"], "correctAnswer": "Bacterium", "explanation": "Bacteria are prokaryotic organisms, lacking a membrane-bound nucleus, unlike human, plant, or fungal cells."}, {"id": "q120", "section": "Biology", "type": "multiple-choice", "question": "What structure is found in plant cells but not in animal cells?", "choices": ["Mitochondria", "Cell membrane", "Cell wall", "Ribosome"], "correctAnswer": "Cell wall", "explanation": "Plant cells have a rigid cell wall made of cellulose, which animal cells lack."}, {"id": "q121", "section": "Chemistry", "type": "multiple-choice", "question": "What is the smallest unit of an element that retains its chemical properties?", "choices": ["Molecule", "Atom", "Proton", "Compound"], "correctAnswer": "Atom", "explanation": "An atom is the smallest unit of an element that still retains that element's chemical properties."}, {"id": "q122", "section": "Chemistry", "type": "multiple-choice", "question": "Which subatomic particle has a positive charge?", "choices": ["Electron", "Neutron", "Proton", "Ion"], "correctAnswer": "Proton", "explanation": "Protons carry a positive charge and are found in the nucleus of an atom."}, {"id": "q123", "section": "Chemistry", "type": "multiple-choice", "question": "Which subatomic particle has no electrical charge?", "choices": ["Proton", "Electron", "Neutron", "Positron"], "correctAnswer": "Neutron", "explanation": "Neutrons are electrically neutral particles found in the nucleus alongside protons."}, {"id": "q124", "section": "Chemistry", "type": "multiple-choice", "question": "Where are electrons located in an atom?", "choices": ["In the nucleus", "Orbiting the nucleus in an electron cloud", "Fused with protons", "Outside the atom entirely"], "correctAnswer": "Orbiting the nucleus in an electron cloud", "explanation": "Electrons occupy the space around the nucleus, often described as an electron cloud."}, {"id": "q125", "section": "Chemistry", "type": "multiple-choice", "question": "What determines the atomic number of an element?", "choices": ["Number of neutrons", "Number of protons", "Number of electrons only in ions", "Total mass of the atom"], "correctAnswer": "Number of protons", "explanation": "The atomic number is defined by the number of protons in an atom's nucleus."}, {"id": "q126", "section": "Chemistry", "type": "multiple-choice", "question": "On the periodic table, elements in the same column (group) tend to share similar:", "choices": ["Atomic mass only", "Number of neutrons", "Chemical properties", "Color"], "correctAnswer": "Chemical properties", "explanation": "Elements in the same group share a similar number of valence electrons, giving them similar chemical properties."}, {"id": "q127", "section": "Chemistry", "type": "multiple-choice", "question": "Which part of the periodic table generally contains metals?", "choices": ["Upper right", "Lower left and center-left", "Only the top row", "There is no pattern"], "correctAnswer": "Lower left and center-left", "explanation": "Metals are generally located on the left and center of the periodic table, while nonmetals cluster on the upper right."}, {"id": "q128", "section": "Chemistry", "type": "multiple-choice", "question": "A solution with a pH of 3 is considered:", "choices": ["Strongly basic", "Neutral", "Acidic", "Slightly basic"], "correctAnswer": "Acidic", "explanation": "A pH below 7 is acidic; a pH of 3 is strongly acidic."}, {"id": "q129", "section": "Chemistry", "type": "multiple-choice", "question": "A solution with a pH of 10 is considered:", "choices": ["Acidic", "Neutral", "Basic (alkaline)", "Impossible"], "correctAnswer": "Basic (alkaline)", "explanation": "A pH above 7 is basic, or alkaline; a pH of 10 is moderately basic."}, {"id": "q130", "section": "Chemistry", "type": "multiple-choice", "question": "What is the pH of a perfectly neutral solution, such as pure water?", "choices": ["0", "7", "14", "1"], "correctAnswer": "7", "explanation": "A pH of 7 is considered neutral, neither acidic nor basic."}, {"id": "q131", "section": "Chemistry", "type": "multiple-choice", "question": "In a chemical reaction, the substances that start the reaction are called:", "choices": ["Products", "Reactants", "Catalysts", "Solutes"], "correctAnswer": "Reactants", "explanation": "Reactants are the starting substances that are transformed during a chemical reaction into products."}, {"id": "q132", "section": "Chemistry", "type": "multiple-choice", "question": "What is the role of a catalyst in a chemical reaction?", "choices": ["It is permanently consumed by the reaction", "It slows the reaction down", "It speeds up the reaction without being consumed", "It changes the products formed"], "correctAnswer": "It speeds up the reaction without being consumed", "explanation": "A catalyst increases the rate of a reaction without being permanently used up in the process."}, {"id": "q133", "section": "Chemistry", "type": "multiple-choice", "question": "Which type of reaction occurs when two or more substances combine to form a single new substance?", "choices": ["Decomposition reaction", "Synthesis (combination) reaction", "Single replacement reaction", "Combustion only"], "correctAnswer": "Synthesis (combination) reaction", "explanation": "A synthesis reaction occurs when two or more reactants combine to form one product."}, {"id": "q134", "section": "Chemistry", "type": "multiple-choice", "question": "Which type of reaction occurs when a single compound breaks down into two or more simpler substances?", "choices": ["Synthesis reaction", "Decomposition reaction", "Double replacement reaction", "Neutralization only"], "correctAnswer": "Decomposition reaction", "explanation": "A decomposition reaction breaks a single compound down into two or more simpler substances."}, {"id": "q135", "section": "Chemistry", "type": "multiple-choice", "question": "What is formed when an acid and a base react together?", "choices": ["Only water", "A salt and water", "Only a gas", "Only a precipitate"], "correctAnswer": "A salt and water", "explanation": "An acid-base reaction, called neutralization, typically produces a salt and water."}, {"id": "q136", "section": "Chemistry", "type": "multiple-choice", "question": "What term describes a substance made of two or more elements chemically bonded in a fixed ratio?", "choices": ["Mixture", "Solution", "Compound", "Isotope"], "correctAnswer": "Compound", "explanation": "A compound consists of two or more elements chemically bonded together in a fixed, definite ratio."}, {"id": "q137", "section": "Chemistry", "type": "multiple-choice", "question": "What is the term for atoms of the same element that have different numbers of neutrons?", "choices": ["Ions", "Isotopes", "Isomers", "Compounds"], "correctAnswer": "Isotopes", "explanation": "Isotopes are atoms of the same element with the same number of protons but different numbers of neutrons."}, {"id": "q138", "section": "Chemistry", "type": "multiple-choice", "question": "What type of bond involves the sharing of electron pairs between atoms?", "choices": ["Ionic bond", "Covalent bond", "Metallic bond", "Hydrogen bond only"], "correctAnswer": "Covalent bond", "explanation": "A covalent bond forms when two atoms share one or more pairs of electrons."}, {"id": "q139", "section": "Chemistry", "type": "multiple-choice", "question": "What type of bond forms when electrons are transferred from one atom to another?", "choices": ["Covalent bond", "Ionic bond", "Metallic bond", "Van der Waals bond"], "correctAnswer": "Ionic bond", "explanation": "An ionic bond forms when one atom transfers electrons to another, creating oppositely charged ions that attract each other."}, {"id": "q140", "section": "Chemistry", "type": "multiple-choice", "question": "Which of the following is an example of a physical change rather than a chemical change?", "choices": ["Rusting of iron", "Burning of wood", "Melting of ice", "Digestion of food"], "correctAnswer": "Melting of ice", "explanation": "Melting ice changes its state from solid to liquid without altering its chemical composition, making it a physical change."}, {"id": "q141", "section": "Physics", "type": "multiple-choice", "question": "What is the term for the rate of change of an object's velocity?", "choices": ["Speed", "Acceleration", "Momentum", "Displacement"], "correctAnswer": "Acceleration", "explanation": "Acceleration is defined as the rate at which an object's velocity changes over time."}, {"id": "q142", "section": "Physics", "type": "multiple-choice", "question": "An object at rest will remain at rest unless acted on by an outside force. This describes:", "choices": ["Newton's First Law of Motion", "Newton's Second Law of Motion", "Newton's Third Law of Motion", "The Law of Conservation of Energy"], "correctAnswer": "Newton's First Law of Motion", "explanation": "This is Newton's First Law of Motion, also known as the law of inertia."}, {"id": "q143", "section": "Physics", "type": "multiple-choice", "question": "Newton's Second Law of Motion is often summarized by which formula?", "choices": ["F = ma", "E = mc\u00b2", "P = mv", "W = Fd"], "correctAnswer": "F = ma", "explanation": "Newton's Second Law states that force equals mass times acceleration (F = ma)."}, {"id": "q144", "section": "Physics", "type": "multiple-choice", "question": "'For every action, there is an equal and opposite reaction' describes:", "choices": ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", "The Law of Gravity"], "correctAnswer": "Newton's Third Law", "explanation": "This statement is Newton's Third Law of Motion."}, {"id": "q145", "section": "Physics", "type": "multiple-choice", "question": "What term describes a force that resists the relative motion of two surfaces in contact?", "choices": ["Gravity", "Friction", "Tension", "Normal force"], "correctAnswer": "Friction", "explanation": "Friction is the force that opposes motion between two surfaces in contact."}, {"id": "q146", "section": "Physics", "type": "multiple-choice", "question": "What is the SI unit of force?", "choices": ["Joule", "Watt", "Newton", "Pascal"], "correctAnswer": "Newton", "explanation": "The newton (N) is the SI unit used to measure force."}, {"id": "q147", "section": "Physics", "type": "multiple-choice", "question": "What term describes the capacity to do work?", "choices": ["Force", "Energy", "Velocity", "Pressure"], "correctAnswer": "Energy", "explanation": "Energy is defined as the capacity to do work."}, {"id": "q148", "section": "Physics", "type": "multiple-choice", "question": "What type of energy is associated with an object's motion?", "choices": ["Potential energy", "Kinetic energy", "Chemical energy", "Thermal energy only"], "correctAnswer": "Kinetic energy", "explanation": "Kinetic energy is the energy an object possesses because of its motion."}, {"id": "q149", "section": "Physics", "type": "multiple-choice", "question": "What type of energy is stored due to an object's position, such as height above the ground?", "choices": ["Kinetic energy", "Gravitational potential energy", "Radiant energy", "Sound energy"], "correctAnswer": "Gravitational potential energy", "explanation": "Gravitational potential energy is stored energy based on an object's height or position within a gravitational field."}, {"id": "q150", "section": "Physics", "type": "multiple-choice", "question": "According to the Law of Conservation of Energy, energy in a closed system:", "choices": ["Can be created but not destroyed", "Can be destroyed but not created", "Cannot be created or destroyed, only transformed", "Always increases over time"], "correctAnswer": "Cannot be created or destroyed, only transformed", "explanation": "The Law of Conservation of Energy states that energy cannot be created or destroyed, only converted from one form to another."}, {"id": "q151", "section": "Physics", "type": "multiple-choice", "question": "A simple machine that consists of a rigid bar that pivots around a fixed point is called a:", "choices": ["Pulley", "Lever", "Wedge", "Screw"], "correctAnswer": "Lever", "explanation": "A lever is a simple machine made of a rigid bar that rotates around a fixed pivot point called a fulcrum."}, {"id": "q152", "section": "Physics", "type": "multiple-choice", "question": "Which simple machine consists of a grooved wheel with a rope or cable used to lift loads?", "choices": ["Inclined plane", "Pulley", "Wedge", "Lever"], "correctAnswer": "Pulley", "explanation": "A pulley uses a grooved wheel and a rope or cable to change the direction or magnitude of a lifting force."}, {"id": "q153", "section": "Physics", "type": "multiple-choice", "question": "A ramp used to make it easier to move a heavy object to a higher elevation is an example of a(n):", "choices": ["Lever", "Wedge", "Inclined plane", "Screw"], "correctAnswer": "Inclined plane", "explanation": "A ramp is a classic example of an inclined plane, a simple machine that reduces the force needed to raise an object."}, {"id": "q154", "section": "Physics", "type": "multiple-choice", "question": "What term describes the point around which a lever pivots?", "choices": ["Axis", "Fulcrum", "Load", "Effort"], "correctAnswer": "Fulcrum", "explanation": "The fulcrum is the fixed pivot point around which a lever rotates."}, {"id": "q155", "section": "Physics", "type": "multiple-choice", "question": "What is the term for the distance an object travels per unit of time, without regard to direction?", "choices": ["Velocity", "Speed", "Acceleration", "Displacement"], "correctAnswer": "Speed", "explanation": "Speed measures how fast an object is moving, without specifying direction, unlike velocity."}, {"id": "q156", "section": "Physics", "type": "multiple-choice", "question": "What is the term for speed in a given direction?", "choices": ["Speed", "Velocity", "Momentum", "Force"], "correctAnswer": "Velocity", "explanation": "Velocity is speed combined with a specific direction of travel."}, {"id": "q157", "section": "Physics", "type": "multiple-choice", "question": "What is the term for the product of an object's mass and its velocity?", "choices": ["Force", "Momentum", "Weight", "Energy"], "correctAnswer": "Momentum", "explanation": "Momentum is calculated as the product of an object's mass and its velocity."}, {"id": "q158", "section": "Physics", "type": "multiple-choice", "question": "What force pulls objects toward the center of the Earth?", "choices": ["Magnetism", "Friction", "Gravity", "Tension"], "correctAnswer": "Gravity", "explanation": "Gravity is the force that attracts objects toward the center of the Earth."}, {"id": "q159", "section": "Physics", "type": "multiple-choice", "question": "An object's weight is best described as a measure of:", "choices": ["The amount of matter it contains", "The force of gravity acting on its mass", "Its total volume", "Its resistance to acceleration only"], "correctAnswer": "The force of gravity acting on its mass", "explanation": "Weight is the force exerted by gravity on an object's mass, which is why weight can change with location while mass stays the same."}, {"id": "q160", "section": "Physics", "type": "multiple-choice", "question": "Which of the following best describes 'work' in a physics context?", "choices": ["Any effort exerted, regardless of movement", "Force applied over a distance in the direction of motion", "The total energy of a system", "The rate of energy transfer"], "correctAnswer": "Force applied over a distance in the direction of motion", "explanation": "In physics, work is done when a force causes an object to move a distance in the direction of that force."}];
+
+const SECTIONS = [
+  {key:"Mathematics", core:true, minPerQ:1},
+  {key:"Reading Comprehension", core:true, minPerQ:1.3},
+  {key:"Vocabulary", core:true, minPerQ:1},
+  {key:"Grammar", core:true, minPerQ:1},
+  {key:"Anatomy & Physiology", core:false, minPerQ:1},
+  {key:"Biology", core:false, minPerQ:1},
+  {key:"Chemistry", core:false, minPerQ:1},
+  {key:"Physics", core:false, minPerQ:1},
+];
+
+// Reading comprehension passages, mapped by matching question text prefix markers.
+// Questions for RC were tagged with "[Passage]" and grouped in blocks of 5 in bank order.
+const RC_PASSAGES = [
+`Before the twentieth century, physicians had few reliable tools for measuring a patient's temperature accurately. Early thermometers were bulky, took several minutes to register a reading, and were often stored in a doctor's bag rather than kept at the bedside. It was not until glass mercury thermometers became smaller and faster in the late 1800s that temperature-taking became a routine part of a physical exam. Today, most clinical settings have moved away from mercury altogether because of its toxicity, favoring digital, tympanic, or temporal artery thermometers that give a reading in seconds. Despite these advances, the basic purpose has not changed: a body temperature outside the normal range can be an early warning sign of infection, inflammation, or another underlying problem, which is why it remains one of the first vital signs checked during almost any medical visit.`,
+`The human body relies on a delicate balance of fluids to function properly, a concept often referred to as fluid balance or homeostasis. Roughly sixty percent of an adult's body weight is water, distributed between fluid inside cells and fluid surrounding them. When someone sweats heavily, has a fever, or experiences vomiting or diarrhea, fluid is lost faster than it can be replaced through normal drinking habits, which can lead to dehydration. Mild dehydration might cause thirst, a dry mouth, or fatigue, but more severe cases can cause dizziness, a rapid heartbeat, or confusion. On the other end of the spectrum, drinking excessive amounts of water in a short period, or retaining too much fluid due to a medical condition, can dilute the sodium in the blood and cause a dangerous condition called hyponatremia. Because both extremes carry risks, healthcare providers pay close attention to a patient's fluid intake and output, especially in hospital settings where illness or medication can easily disrupt the body's normal balance.`,
+`Long before refrigeration existed, communities relied on a variety of methods to keep food from spoiling, many of which are still used today for flavor as much as preservation. Salting meat and fish drew out moisture that bacteria need to grow, while smoking added both a protective layer and a distinct taste. Fermentation, used to make foods like sauerkraut and yogurt, relied on beneficial bacteria to outcompete harmful microorganisms and create an acidic environment that was inhospitable to spoilage. Drying fruits and vegetables removed water content in a simpler way than salting, and pickling submerged food in an acidic vinegar solution to achieve a similar protective effect. Even canning, developed in the early 1800s, worked by heating food to destroy microorganisms and then sealing it in an airtight container to prevent new contamination. While modern refrigeration has made many of these methods unnecessary for everyday food safety, they persist because the flavors they produce, tangy, smoky, or deeply savory, have become culturally valued in their own right.`,
+`Sleep is often treated as a passive state of rest, but researchers have found it to be an active and highly structured process. Over the course of a typical night, the brain cycles through several stages, moving between lighter stages of sleep and deeper stages, as well as a distinct phase known as REM, or rapid eye movement, sleep. During REM sleep, brain activity increases substantially and most vivid dreaming occurs, even though the body's major muscle groups become temporarily paralyzed, a mechanism thought to prevent people from physically acting out their dreams. Deep, non-REM sleep, by contrast, is associated with physical restoration, including tissue repair and the release of growth hormone. Both types of sleep appear necessary for different reasons: disrupting deep sleep tends to leave people feeling physically fatigued the next day, while a lack of REM sleep has been linked to difficulty with memory consolidation and emotional regulation. Because a full night's sleep cycles through these stages multiple times, consistently cutting sleep short can prevent the brain and body from completing the full range of restorative processes they depend on.`
+];
+
+// Attach passage index to each RC question in order (5 per passage)
+(function attachPassages(){
+  let rcIdx = 0;
+  for(const q of QUESTION_BANK){
+    if(q.section === "Reading Comprehension"){
+      q.passage = RC_PASSAGES[Math.floor(rcIdx/5)];
+      rcIdx++;
+    }
+  }
+})();
+
+let state = {
+  selectedSections: [],
+  sessionQuestions: [],
+  answers: {},      // id -> answer string
+  flags: {},         // id -> bool
+  currentIndex: 0,
+  timeLimitSec: 0,
+  timeRemainingSec: 0,
+  timerHandle: null,
+  submitted: false,
+  reviewFilter: 'all'
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// ---------- SELECTION SCREEN ----------
+function renderSelectScreen(){
+  const coreList = document.getElementById('coreList');
+  const optList = document.getElementById('optList');
+  coreList.innerHTML = '';
+  optList.innerHTML = '';
+
+  SECTIONS.forEach(sec=>{
+    const count = QUESTION_BANK.filter(q=>q.section===sec.key).length;
+    const row = document.createElement('label');
+    row.className = 'section-row';
+    row.innerHTML = `
+      <input type="checkbox" data-key="${sec.key}" ${sec.core ? 'checked':''}>
+      <div class="meta">
+        <div class="name">${sec.key}</div>
+        <div class="count">${count} questions</div>
+      </div>
+    `;
+    (sec.core ? coreList : optList).appendChild(row);
+  });
+
+  document.querySelectorAll('.section-row input').forEach(cb=>{
+    cb.addEventListener('change', updateSelectionSummary);
+  });
+  updateSelectionSummary();
+}
+
+function getCheckedSections(){
+  return Array.from(document.querySelectorAll('.section-row input:checked')).map(cb=>cb.dataset.key);
+}
+
+function updateSelectionSummary(){
+  const checked = getCheckedSections();
+  const qCount = QUESTION_BANK.filter(q=>checked.includes(q.section)).length;
+  let minutes = 0;
+  SECTIONS.forEach(sec=>{
+    if(checked.includes(sec.key)){
+      const n = QUESTION_BANK.filter(q=>q.section===sec.key).length;
+      minutes += n * sec.minPerQ;
+    }
+  });
+  document.getElementById('qCountSummary').textContent = qCount;
+  document.getElementById('timeEstSummary').textContent = Math.round(minutes) + ' min';
+  document.getElementById('startBtn').disabled = qCount === 0;
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  const checked = getCheckedSections();
+  if(checked.length === 0) return;
+  state.selectedSections = checked;
+  state.sessionQuestions = QUESTION_BANK.filter(q=>checked.includes(q.section));
+  state.answers = {};
+  state.flags = {};
+  state.currentIndex = 0;
+  state.submitted = false;
+
+  let minutes = 0;
+  SECTIONS.forEach(sec=>{
+    if(checked.includes(sec.key)){
+      const n = QUESTION_BANK.filter(q=>q.section===sec.key).length;
+      minutes += n * sec.minPerQ;
+    }
+  });
+  state.timeLimitSec = Math.round(minutes*60);
+  state.timeRemainingSec = state.timeLimitSec;
+
+  document.getElementById('selectScreen').classList.add('hidden');
+  document.getElementById('testScreen').classList.remove('hidden');
+  document.getElementById('timerDisplay').classList.remove('hidden');
+  startTimer();
+  renderQuestion();
+});
+
+// ---------- TIMER ----------
+function startTimer(){
+  clearInterval(state.timerHandle);
+  updateTimerDisplay();
+  state.timerHandle = setInterval(()=>{
+    state.timeRemainingSec--;
+    if(state.timeRemainingSec <= 0){
+      state.timeRemainingSec = 0;
+      updateTimerDisplay();
+      clearInterval(state.timerHandle);
+      finishTest();
+      return;
+    }
+    updateTimerDisplay();
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const el = document.getElementById('timerDisplay');
+  const m = Math.floor(state.timeRemainingSec/60);
+  const s = state.timeRemainingSec%60;
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.classList.toggle('low', state.timeRemainingSec <= 60);
+}
+
+// ---------- TEST SCREEN ----------
+function renderQuestion(){
+  const q = state.sessionQuestions[state.currentIndex];
+  document.getElementById('sectionTag').textContent = q.section;
+  document.getElementById('qPosition').textContent = `Question ${state.currentIndex+1} of ${state.sessionQuestions.length}`;
+
+  const passageBox = document.getElementById('passageBox');
+  if(q.passage){
+    passageBox.textContent = q.passage;
+    passageBox.classList.remove('hidden');
+  } else {
+    passageBox.classList.add('hidden');
+  }
+
+  document.getElementById('questionText').textContent = q.question.replace('[Passage] ','');
+
+  const answerArea = document.getElementById('answerArea');
+  answerArea.innerHTML = '';
+
+  if(q.type === 'multiple-choice'){
+    const wrap = document.createElement('div');
+    wrap.className = 'choices';
+    q.choices.forEach((choice, i)=>{
+      const id = `choice_${i}`;
+      const label = document.createElement('label');
+      label.className = 'choice' + (state.answers[q.id]===choice ? ' selected':'');
+      label.innerHTML = `<input type="radio" name="mcq" ${state.answers[q.id]===choice?'checked':''}> <span>${choice}</span>`;
+      label.addEventListener('click', ()=>{
+        state.answers[q.id] = choice;
+        renderQuestion();
+        renderNavigator();
+      });
+      wrap.appendChild(label);
+    });
+    answerArea.appendChild(wrap);
+  } else {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'fib-input';
+    input.placeholder = 'Type your answer';
+    input.value = state.answers[q.id] || '';
+    input.addEventListener('input', (e)=>{
+      state.answers[q.id] = e.target.value;
+      renderNavigator();
+    });
+    answerArea.appendChild(input);
+  }
+
+  const flagBtn = document.getElementById('flagBtn');
+  flagBtn.classList.toggle('active', !!state.flags[q.id]);
+  flagBtn.textContent = state.flags[q.id] ? '🚩 Flagged' : '🚩 Flag for review';
+
+  document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+  document.getElementById('nextBtn').style.visibility = (state.currentIndex === state.sessionQuestions.length-1) ? 'hidden' : 'visible';
+
+  renderNavigator();
+}
+
+document.getElementById('flagBtn').addEventListener('click', ()=>{
+  const q = state.sessionQuestions[state.currentIndex];
+  state.flags[q.id] = !state.flags[q.id];
+  renderQuestion();
+});
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  if(state.currentIndex > 0){ state.currentIndex--; renderQuestion(); }
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(state.currentIndex < state.sessionQuestions.length-1){ state.currentIndex++; renderQuestion(); }
+});
+
+function renderNavigator(){
+  const grid = document.getElementById('navGrid');
+  grid.innerHTML = '';
+  state.sessionQuestions.forEach((q, i)=>{
+    const cell = document.createElement('div');
+    let cls = 'cell';
+    if(state.answers[q.id]) cls += ' answered';
+    if(i === state.currentIndex) cls += ' current';
+    if(state.flags[q.id]) cls += ' flagged';
+    cell.className = cls;
+    cell.textContent = i+1;
+    cell.addEventListener('click', ()=>{ state.currentIndex = i; renderQuestion(); });
+    grid.appendChild(cell);
+  });
+}
+
+// ---------- SUBMIT FLOW ----------
+document.getElementById('submitBtn').addEventListener('click', ()=>{
+  const unanswered = state.sessionQuestions.filter(q=>!state.answers[q.id]).length;
+  const flagged = state.sessionQuestions.filter(q=>state.flags[q.id]).length;
+
+  if(unanswered > 0 || flagged > 0){
+    showConfirmModal(unanswered, flagged);
+  } else {
+    finishTest();
+  }
+});
+
+function showConfirmModal(unanswered, flagged){
+  const root = document.getElementById('modalRoot');
+  let msg = [];
+  if(unanswered>0) msg.push(`${unanswered} unanswered question${unanswered>1?'s':''}`);
+  if(flagged>0) msg.push(`${flagged} flagged question${flagged>1?'s':''}`);
+  root.innerHTML = `
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">
+        <h3>Ready to submit?</h3>
+        <p>You still have ${msg.join(' and ')}. You can go back and finish, or submit anyway.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancelSubmit">Go Back</button>
+          <button class="btn-primary" id="confirmSubmit" style="margin-top:0;">Submit Anyway</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('cancelSubmit').addEventListener('click', ()=>{ root.innerHTML=''; });
+  document.getElementById('confirmSubmit').addEventListener('click', ()=>{ root.innerHTML=''; finishTest(); });
+}
+
+function normalize(str){
+  return (str||'').toString().trim().toLowerCase();
+}
+
+function finishTest(){
+  if(state.submitted) return;
+  state.submitted = true;
+  clearInterval(state.timerHandle);
+
+  document.getElementById('testScreen').classList.add('hidden');
+  document.getElementById('timerDisplay').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.remove('hidden');
+
+  renderResults();
+}
+
+function renderResults(){
+  const qs = state.sessionQuestions;
+  let correctCount = 0;
+  const bySection = {};
+
+  qs.forEach(q=>{
+    const userAns = state.answers[q.id];
+    const isCorrect = userAns !== undefined && normalize(userAns) === normalize(q.correctAnswer);
+    if(isCorrect) correctCount++;
+    if(!bySection[q.section]) bySection[q.section] = {correct:0, total:0};
+    bySection[q.section].total++;
+    if(isCorrect) bySection[q.section].correct++;
+  });
+
+  const composite = qs.length ? Math.round((correctCount/qs.length)*100) : 0;
+  document.getElementById('compositeScore').textContent = composite + '%';
+
+  const bandEl = document.getElementById('scoreBand');
+  let band, bandClass;
+  if(composite < 75){ band='Below most program minimums'; bandClass='below'; }
+  else if(composite < 80){ band='Meets minimum for many ADN programs'; bandClass='min'; }
+  else if(composite < 85){ band='Competitive for ADN / many BSN programs'; bandClass='competitive'; }
+  else if(composite < 90){ band='Strong for most BSN programs'; bandClass='strong'; }
+  else { band='Competitive everywhere'; bandClass='top'; }
+  bandEl.textContent = band;
+  bandEl.className = 'band ' + bandClass;
+
+  const scoresWrap = document.getElementById('sectionScores');
+  scoresWrap.innerHTML = '';
+  let weakestSection = null, weakestPct = 101;
+  Object.keys(bySection).forEach(sec=>{
+    const d = bySection[sec];
+    const pct = d.total ? Math.round((d.correct/d.total)*100) : 0;
+    if(pct < weakestPct){ weakestPct = pct; weakestSection = sec; }
+    const row = document.createElement('div');
+    row.className = 'section-score-row';
+    row.innerHTML = `
+      <div class="lbl">${sec}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+      <div class="pct">${pct}%</div>
+    `;
+    scoresWrap.appendChild(row);
+  });
+
+  const weakestBox = document.getElementById('weakestBox');
+  if(weakestSection && Object.keys(bySection).length > 1){
+    weakestBox.textContent = `Weakest section: ${weakestSection} (${weakestPct}%). Consider targeted review here first.`;
+    weakestBox.classList.remove('hidden');
+  } else {
+    weakestBox.classList.add('hidden');
+  }
+
+  const closing = document.getElementById('closingLine');
+  if(composite < 80){
+    closing.textContent = 'Below 80%? Head back to the corresponding chapters in your study guide for a focused review before your next practice run.';
+    closing.classList.remove('hidden');
+  } else {
+    closing.classList.add('hidden');
+  }
+
+  state.reviewFilter = 'all';
+  renderReview();
+}
+
+document.getElementById('showAllBtn').addEventListener('click', ()=>{
+  state.reviewFilter = 'all';
+  renderReview();
+});
+document.getElementById('showMissedBtn').addEventListener('click', ()=>{
+  state.reviewFilter = 'missed';
+  renderReview();
+});
+
+function renderReview(){
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  state.sessionQuestions.forEach((q, i)=>{
+    const userAns = state.answers[q.id];
+    const isCorrect = userAns !== undefined && normalize(userAns) === normalize(q.correctAnswer);
+    if(state.reviewFilter === 'missed' && isCorrect) return;
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="rtag">${q.section} · Question ${i+1}</div>
+      <div class="rq">${q.question.replace('[Passage] ','')}</div>
+      <div class="ra ${isCorrect ? 'correct':'incorrect'}">Your answer: ${userAns !== undefined && userAns !== '' ? userAns : '(no answer given)'} ${isCorrect ? '✓' : '✗'}</div>
+      ${!isCorrect ? `<div class="ra correct">Correct answer: ${q.correctAnswer}</div>` : ''}
+      <div class="rexp">${q.explanation}</div>
+    `;
+    list.appendChild(item);
+  });
+
+  if(list.children.length === 0){
+    list.innerHTML = '<p class="sub" style="margin-top:14px;">No missed questions in this filter.</p>';
+  }
+}
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  clearInterval(state.timerHandle);
+  state = {
+    selectedSections: [], sessionQuestions: [], answers: {}, flags: {},
+    currentIndex: 0, timeLimitSec: 0, timeRemainingSec: 0, timerHandle: null,
+    submitted: false, reviewFilter: 'all'
+  };
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('selectScreen').classList.remove('hidden');
+  renderSelectScreen();
+});
+
+renderSelectScreen();
+</script>
+</body>
+</html>
